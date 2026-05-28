@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- importacao do Chart.js -->
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <meta http-equiv="refresh" content="10">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        h1 { margin-bottom: 8px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            height: 300px;
+        }
+
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+
+</head>
+<body>
+
+    <h1>Olá, <!--Nome-->!</h1>
+    <h2> Uptime: <!--uptime--> </h2>
+
+    <div class="grid">
+        <div class="card">
+            <h2>CPU %: <!--valorCpu--></h2>
+            <canvas id="graficoCpu"></canvas>
+        </div>
+        <div class="card">
+            <h2>Disco %: <!--valorDisk--></h2>
+            <canvas id="graficoDisk"></canvas>
+        </div>
+        <div class="card">
+            <h2>RAM %: <!--valorRam--></h2>
+            <canvas id="graficoRam"></canvas>
+        </div>
+        <div class="card">
+            <h2>Processos: <!--valorProcessos--></h2>
+            <canvas id="graficoProcessos"></canvas>
+        </div>
+    </div>
+
+
+    <script>
+        const dados = <!--Dados-->;
+
+        const data = dados.map(d => d.data); //funcao 'arrow': mapeia cada d em dados para d.data (data = ["2024-01-01", "2024-01-02"])
+        const cpu = dados.map(d => d.cpu);
+        const disk = dados.map(d => d.disk);
+        const processos = dados.map(d => d.processos);
+        const ram = dados.map(d => d.ram);
+
+
+        //------- ALERTAS -------
+        const ultimaCpu = cpu[cpu.length - 1]; //popup de CPU alta
+        if (ultimaCpu > 60) {
+            alert("CPU alta!");
+        }
+
+        const ultimaRam = ram[ram.length - 1]; //popup de RAM alta
+        if (ultimaRam > 90) {
+            alert("RAM alta!");
+        }
+
+        //------- GRAFICOS -------
+        new Chart(document.getElementById("graficoCpu"), { //receba como argumentos o espaço reservado para o grafico e as suas espeficaçoes
+            type: 'line',  
+            data: {
+                labels: data,
+                datasets: [
+                    {
+                        label: "CPU em %",
+                        data: cpu,
+                        borderWidth: 2,
+                        borderColor: "rgb(192, 0, 0)",
+                        backgroundColor: "rgba(75, 192, 192, 0.6)",
+                        fill: false
+                    }
+                ]
+            }
+        });
+
+        new Chart(document.getElementById("graficoDisk"), { //receba como argumentos o espaço reservado para o grafico e as suas espeficaçoes
+            type: 'line',  
+            data: {
+                labels: data,
+                datasets: [
+                    {
+                        label: "Uso do Disco Rígido em %",
+                        data: disk,
+                        borderWidth: 2,
+                        borderColor: "rgb(192, 0, 0)",
+                        backgroundColor: "rgba(180, 78, 247, 0.6)",
+                        fill: false
+                    }
+                ]
+            }
+        });
+
+        new Chart(document.getElementById("graficoRam"), { //receba como argumentos o espaço reservado para o grafico e as suas espeficaçoes
+            type: 'line',  
+            data: {
+                labels: data,
+                datasets: [
+                    {
+                        label: "Uso da RAM em %",
+                        data: ram,
+                        borderWidth: 2,
+                        backgroundColor: "rgba(247, 162, 78, 0.6)",
+                        borderColor: "rgb(192, 0, 0)",
+                        fill: false
+                    }
+                ]
+            }
+        });
+
+
+        new Chart(document.getElementById("graficoProcessos"), { //receba como argumentos o espaço reservado para o grafico e as suas espeficaçoes
+            type: 'bar',  
+            data: {
+                labels: data,
+                datasets: [
+                    {
+                        label: "Quantidade de processos em aberto",
+                        data: processos,
+                        borderWidth: 2,
+                        backgroundColor: "rgba(78, 207, 139, 0.6)",
+                        borderColor: "rgb(192, 0, 0)",
+                        fill: false
+                    }
+                ]
+            }
+        });
+
+    </script>
+
+    <h3 style="color: red"> IMPORTANTE: o navegador atualiza de 10 em 10 segundos, entao se os dados constarem zerados, aguarde a atualizacao da proxima amostragem </h3>
+
+</body>
+</html>
